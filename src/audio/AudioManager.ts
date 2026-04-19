@@ -6,6 +6,7 @@ export class AudioManager
 {
     public globalSfx: Map<string, Sound>;
     private currentVOClip: Sound|null;
+    private currentVOReject: ((reason:any)=>void)|null;
     private currentVOClips: Sound[]|null;
     private _sfxMuted: boolean;
     private _musicMuted: boolean;
@@ -22,6 +23,7 @@ export class AudioManager
     constructor ()
     {
         this.currentVOClip = null;
+        this.currentVOReject = null;
         this.currentVOClips = null;
         this._sfxMuted = false;
         this._musicMuted = false;
@@ -66,6 +68,7 @@ export class AudioManager
             this.currentVOClip.removeAllListeners('complete');
             this.currentVOClip.stop();
             this.currentVOClip = null;
+            this.currentVOReject?.('VO Stopped');
         }
 
         if (!this.currentVOClips)
@@ -91,7 +94,7 @@ export class AudioManager
         this.currentVOClips = null;
     }
 
-    public async playVOClips(audioClips:Sound[]): Promise<void>
+    public async playVOClips(audioClips:Sound[], rejectOnInterrupt = false): Promise<void>
     {
         this.stopAllVOClips();
 
@@ -112,7 +115,7 @@ export class AudioManager
                 console.error('Full array', this.currentVOClips);
                 continue;
             }
-            await this.playSingleVOClip(clip);
+            await this.playSingleVOClip(clip, rejectOnInterrupt);
         }
     }
 
@@ -210,7 +213,7 @@ export class AudioManager
         }
     }
 
-    public playSingleVOClip(audio: Sound): Promise<void>
+    public playSingleVOClip(audio: Sound, rejectOnInterrupt = false): Promise<void>
     {
         if (!audio || !audio.on)
         {
@@ -219,11 +222,16 @@ export class AudioManager
         }
         this.stopAllVOClips();
         this.currentVOClip = audio;
+        this.currentVOReject = null;
         audio.mute = this._voMuted || this._allMuted;
-        return new Promise(resolve =>
+        return new Promise((resolve, reject) =>
         {
+            if (rejectOnInterrupt)
+                this.currentVOReject = reject;
             audio.on('complete', () =>
             {
+                if (this.currentVOReject == reject)
+                    this.currentVOReject = null;
                 audio.off('complete');
                 resolve();
             });
