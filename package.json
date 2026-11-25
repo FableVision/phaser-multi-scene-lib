@@ -42,7 +42,7 @@
     "url": "git+https://github.com/FableVision/phaser-multi-scene-lib.git"
   },
   "author": "",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/FableVision/phaser-multi-scene-lib/issues"
   },
