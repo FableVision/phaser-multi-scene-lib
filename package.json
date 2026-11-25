@@ -26,8 +26,8 @@
     }
   },
   "dependencies": {
-    "@fablevision/interaction": "^2.0.12",
-    "@fablevision/utils": "^1.2.3"
+    "@fablevision/interaction": "^2.5.10",
+    "@fablevision/utils": "^1.2.8"
   },
   "peerDependencies": {
     "phaser": "^3.55.2"
